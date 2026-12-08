@@ -108,3 +108,43 @@ the same partition.
 Receipt guards establish local eligibility for a stored action. Native task
 quality and complete measured costs determine whether the integrated harness
 is beneficial. Each certificate identifies the callback that the native action replaced.
+
+## Local Codex and Claude Code pilot
+
+The opt-in stdio server at `examples/local_harnessmm_mcp.mjs` exposes
+`compare_guarded_reuse`. It runs the existing in-memory guarded-reuse example
+against a synthetic baseline, then checks fallback after a failed receipt. The
+tool takes no arguments and makes no provider, network, or shell calls.
+Its callback counts describe the fixture. Both clients keep their native
+model loops and permission checks.
+
+Use Node.js 22 or later. In a pilot project's `.codex/config.toml`, add:
+
+```toml
+[mcp_servers.harnessmm_pilot]
+command = "/absolute/path/to/node"
+args = ["/absolute/path/to/HarnessMinusMinus/examples/local_harnessmm_mcp.mjs"]
+```
+
+For Claude Code, add the same server to the pilot project's `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "harnessmm_pilot": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/HarnessMinusMinus/examples/local_harnessmm_mcp.mjs"]
+    }
+  }
+}
+```
+
+Open the pilot project and use the client's normal project trust or MCP approval
+flow. Ask the client to call `harnessmm_pilot`'s `compare_guarded_reuse` tool and
+report the counts. Expect the same three actions in both arms, four baseline
+callbacks, one guarded callback, three certificates, and a separate failed
+receipt that triggers fallback without dispatching an action. Removing that
+server entry from the pilot project removes the integration for new sessions.
+
+For a provider-free protocol check, run
+`node --test tests/local_harnessmm_mcp.test.mjs` from the checkout.
